@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI模型训练和问答系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+        .card {
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            border: 1px solid rgba(0, 0, 0, 0.125);
+            margin-bottom: 1.5rem;
+        }
+        .response-box {
+            background-color: #f8f9fa;
+            border-left: 4px solid #007bff;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        .source-item {
+            background-color: #e9ecef;
+            padding: 0.5rem;
+            margin: 0.5rem 0;
+            border-radius: 0.25rem;
+        }
+        .loading {
+            display: none;
+        }
+        .system-info {
+            background-color: #e3f2fd;
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部 -->
+    <div class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <h1><i class="bi bi-robot"></i> AI模型训练和问答系统</h1>
+                    <p class="lead">基于千问模型的智能问答平台</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- 系统信息卡片 -->
+        <div class="card system-info">
+            <div class="card-header">
+                <h5><i class="bi bi-info-circle"></i> 系统状态</h5>
+            </div>
+            <div class="card-body">
+                <div id="system-info-content">
+                    <p>正在加载系统信息...</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- 左侧：数据加载和管理 -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="bi bi-database"></i> 数据管理</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="data-form">
+                            <div class="mb-3">
+                                <label for="file-paths" class="form-label">数据文件路径（多个路径用逗号分隔）</label>
+                                <input type="text" class="form-control" id="file-paths"
+                                       placeholder="例如: data/sample.csv, data/knowledge.txt">
+                                <div class="form-text">支持CSV、TXT、JSON等格式</div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-upload"></i> 加载数据
+                            </button>
+                            <button type="button" class="btn btn-secondary" id="clear-btn">
+                                <i class="bi bi-trash"></i> 清空数据
+                            </button>
+                        </form>
+
+                        <div id="data-result" class="mt-3"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="bi bi-save"></i> 模型保存/加载</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="vector-form">
+                            <div class="mb-3">
+                                <label for="vector-path" class="form-label">向量数据库路径</label>
+                                <input type="text" class="form-control" id="vector-path"
+                                       value="models/vector_store" placeholder="例如: models/vector_store">
+                            </div>
+                            <button type="button" class="btn btn-success" id="save-btn">
+                                <i class="bi bi-save"></i> 保存模型
+                            </button>
+                            <button type="button" class="btn btn-warning" id="load-btn">
+                                <i class="bi bi-folder"></i> 加载模型
+                            </button>
+                        </form>
+
+                        <div id="vector-result" class="mt-3"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧：问答系统 -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="bi bi-chat-dots"></i> 智能问答</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="qa-form">
+                            <div class="mb-3">
+                                <label for="question" class="form-label">请输入您的问题</label>
+                                <textarea class="form-control" id="question" rows="3"
+                                          placeholder="例如: 什么是人工智能？"></textarea>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label for="model-select" class="form-label">选择模型</label>
+                                    <select class="form-select" id="model-select">
+                                        <option value="qwen-turbo">qwen-turbo</option>
+                                        <option value="qwen-plus">qwen-plus</option>
+                                        <option value="qwen-max">qwen-max</option>
+                                        <option value="qwen3-coder-plus">qwen3-coder-plus</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="top-k" class="form-label">检索数量</label>
+                                    <input type="number" class="form-control" id="top-k"
+                                           min="1" max="20" value="5">
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-send"></i> 提问
+                                </button>
+                            </div>
+                        </form>
+
+                        <div id="loading" class="loading text-center mt-3">
+                            <div class="spinner-border" role="status">
+                                <span class="visually-hidden">正在思考...</span>
+                            </div>
+                            <p>AI正在思考中...</p>
+                        </div>
+
+                        <div id="qa-result" class="mt-3"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="bi bi-search"></i> 文档检索</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="search-form">
+                            <div class="mb-3">
+                                <label for="search-query" class="form-label">检索关键词</label>
+                                <input type="text" class="form-control" id="search-query"
+                                       placeholder="输入检索关键词">
+                            </div>
+                            <div class="mb-3">
+                                <label for="search-top-k" class="form-label">检索数量</label>
+                                <input type="number" class="form-control" id="search-top-k"
+                                       min="1" max="20" value="5">
+                            </div>
+                            <button type="submit" class="btn btn-info">
+                                <i class="bi bi-search"></i> 检索
+                            </button>
+                        </form>
+
+                        <div id="search-result" class="mt-3"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 全局变量
+        const API_BASE = '/api/v1';
+
+        // 页面加载完成后获取系统信息
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSystemInfo();
+        });
+
+        // 加载系统信息
+        function loadSystemInfo() {
+            fetch(`${API_BASE}/system/info`)
+                .then(response => response.json())
+                .then(data => {
+                    const infoDiv = document.getElementById('system-info-content');
+                    if (data.status === 'success') {
+                        const info = data.data;
+                        infoDiv.innerHTML = `
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <strong>文档数量:</strong> ${info.document_count}
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>默认模型:</strong> ${info.model_info.default_model}
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>系统状态:</strong>
+                                    <span class="badge ${info.status === 'ready' ? 'bg-success' : 'bg-warning'}">
+                                        ${info.status === 'ready' ? '就绪' : '空闲'}
+                                    </span>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        infoDiv.innerHTML = `<p class="text-danger">获取系统信息失败: ${data.message}</p>`;
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('system-info-content').innerHTML =
+                        `<p class="text-danger">获取系统信息出错: ${error.message}</p>`;
+                });
+        }
+
+        // 数据加载表单提交
+        document.getElementById('data-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const filePathsInput = document.getElementById('file-paths');
+            const filePaths = filePathsInput.value.trim();
+
+            if (!filePaths) {
+                showResult('data-result', '请输入文件路径', 'danger');
+                return;
+            }
+
+            const paths = filePaths.split(',').map(path => path.trim()).filter(path => path);
+
+            const data = {
+                file_paths: paths
+            };
+
+            fetch(`${API_BASE}/data/load`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    showResult('data-result', data.message, 'success');
+                    loadSystemInfo(); // 重新加载系统信息
+                } else {
+                    showResult('data-result', data.message, 'danger');
+                }
+            })
+            .catch(error => {
+                showResult('data-result', `加载数据出错: ${error.message}`, 'danger');
+            });
+        });
+
+        // 清空数据按钮
+        document.getElementById('clear-btn').addEventListener('click', function() {
+            if (!confirm('确定要清空所有文档数据吗？')) {
+                return;
+            }
+
+            fetch(`${API_BASE}/documents/clear`, {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    showResult('data-result', data.message, 'success');
+                    loadSystemInfo(); // 重新加载系统信息
+                } else {
+                    showResult('data-result', data.message, 'danger');
+                }
+            })
+            .catch(error => {
+                showResult('data-result', `清空数据出错: ${error.message}`, 'danger');
+            });
+        });
+
+        // 保存模型按钮
+        document.getElementById('save-btn').addEventListener('click', function() {
+            const path = document.getElementById('vector-path').value.trim();
+
+            const data = {};
+            if (path) {
+                data.path = path;
+            }
+
+            fetch(`${API_BASE}/vector/save`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    showResult('vector-result', data.message, 'success');
+                } else {
+                    showResult('vector-result', data.message, 'danger');
+                }
+            })
+            .catch(error => {
+                showResult('vector-result', `保存模型出错: ${error.message}`, 'danger');
+            });
+        });
+
+        // 加载模型按钮
+        document.getElementById('load-btn').addEventListener('click', function() {
+            const path = document.getElementById('vector-path').value.trim();
+
+            const data = {};
+            if (path) {
+                data.path = path;
+            }
+
+            fetch(`${API_BASE}/vector/load`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    showResult('vector-result', data.message, 'success');
+                    loadSystemInfo(); // 重新加载系统信息
+                } else {
+                    showResult('vector-result', data.message, 'danger');
+                }
+            })
+            .catch(error => {
+                showResult('vector-result', `加载模型出错: ${error.message}`, 'danger');
+            });
+        });
+
+        // 问答表单提交
+        document.getElementById('qa-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const question = document.getElementById('question').value.trim();
+            const model = document.getElementById('model-select').value;
+            const topK = parseInt(document.getElementById('top-k').value);
+
+            if (!question) {
+                showResult('qa-result', '请输入问题', 'danger');
+                return;
+            }
+
+            // 显示加载状态
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('qa-result').innerHTML = '';
+
+            const data = {
+                question: question,
+                model: model,
+                top_k: topK
+            };
+
+            fetch(`${API_BASE}/ask`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(data => {
+                // 隐藏加载状态
+                document.getElementById('loading').style.display = 'none';
+
+                if (data.status === 'success') {
+                    const result = data.data;
+                    let html = `
+                        <div class="response-box">
+                            <h6><i class="bi bi-robot"></i> AI回答:</h6>
+                            <p>${result.answer}</p>
+                        </div>
+                    `;
+
+                    if (result.sources && result.sources.length > 0) {
+                        html += `
+                            <div class="mt-3">
+                                <h6><i class="bi bi-file-text"></i> 相关文档:</h6>
+                        `;
+                        result.sources.forEach((source, index) => {
+                            html += `
+                                <div class="source-item">
+                                    <small class="text-muted">相似度: ${(source.similarity * 100).toFixed(2)}%</small>
+                                    <p class="mb-1">${source.text.substring(0, 200)}${source.text.length > 200 ? '...' : ''}</p>
+                                </div>
+                            `;
+                        });
+                        html += `</div>`;
+                    }
+
+                    document.getElementById('qa-result').innerHTML = html;
+                } else {
+                    showResult('qa-result', data.message, 'danger');
+                }
+            })
+            .catch(error => {
+                // 隐藏加载状态
+                document.getElementById('loading').style.display = 'none';
+                showResult('qa-result', `问答出错: ${error.message}`, 'danger');
+            });
+        });
+
+        // 检索表单提交
+        document.getElementById('search-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const query = document.getElementById('search-query').value.trim();
+            const topK = parseInt(document.getElementById('search-top-k').value);
+
+            if (!query) {
+                showResult('search-result', '请输入检索关键词', 'danger');
+                return;
+            }
+
+            const data = {
+                query: query,
+                top_k: topK
+            };
+
+            fetch(`${API_BASE}/search`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    const results = data.data.results;
+                    if (results.length > 0) {
+                        let html = `<h6>检索结果 (${results.length} 个):</h6>`;
+                        results.forEach((result, index) => {
+                            html += `
+                                <div class="source-item">
+                                    <small class="text-muted">相似度: ${(result.similarity * 100).toFixed(2)}%</small>
+                                    <p class="mb-1">${result.text.substring(0, 200)}${result.text.length > 200 ? '...' : ''}</p>
+                                </div>
+                            `;
+                        });
+                        document.getElementById('search-result').innerHTML = html;
+                    } else {
+                        showResult('search-result', '未找到相关文档', 'warning');
+                    }
+                } else {
+                    showResult('search-result', data.message, 'danger');
+                }
+            })
+            .catch(error => {
+                showResult('search-result', `检索出错: ${error.message}`, 'danger');
+            });
+        });
+
+        // 显示结果函数
+        function showResult(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            const alertClass = type === 'success' ? 'alert-success' :
+                              type === 'danger' ? 'alert-danger' :
+                              type === 'warning' ? 'alert-warning' : 'alert-info';
+
+            element.innerHTML = `
+                <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

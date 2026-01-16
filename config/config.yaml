@@ -1,0 +1,90 @@
+# AI模型训练和问答系统配置文件
+
+# API配置
+api:
+  # 千问API密钥（请从阿里云百炼平台获取真实的API密钥）
+  dashscope_key: ""
+  # 默认模型
+  default_model: "qwen-turbo"
+  # 支持的模型列表
+  supported_models:
+    - "qwen-turbo"
+    - "qwen-plus"
+    - "qwen-max"
+    - "qwen3-coder-plus"
+
+# 数据处理配置
+data_processing:
+  # 文档切分大小
+  chunk_size: 500
+  # 文档重叠大小
+  chunk_overlap: 50
+  # 支持的数据格式
+  supported_formats:
+    - "csv"
+    - "txt"
+    - "json"
+    - "pdf"
+
+# 向量数据库配置
+vector_store:
+  # 嵌入模型
+  embedding_model: "paraphrase-multilingual-MiniLM-L12-v2"
+  # 向量数据库路径
+  storage_path: "models/vector_store"
+  # 相似度检索数量
+  default_top_k: 5
+
+# 系统提示词配置
+prompts:
+  # 基础系统提示词
+  system_base: |
+    你是一个专业的AI助手，擅长回答各种技术相关的问题。
+
+    你需要根据提供的上下文信息来回答用户的问题。如果上下文中没有相关信息，请诚实地告诉用户你不知道，不要编造信息。
+
+    上下文信息：
+    {context}
+
+    用户问题：{question}
+
+  # 模型训练提示词
+  model_training: |
+    你是一个专业的机器学习工程师，需要根据以下数据进行模型训练和优化。
+
+    训练数据：
+    {training_data}
+
+    请分析数据并提供训练建议。
+
+  # 错误处理提示词
+  error_handling: |
+    系统遇到了一些问题，请稍后重试或联系管理员。
+
+# 日志配置
+logging:
+  # 日志级别
+  level: "INFO"
+  # 日志文件路径
+  file_path: "logs/ai_system.log"
+  # 是否输出到控制台
+  console_output: true
+
+# 性能配置
+performance:
+  # API调用超时时间（秒）
+  api_timeout: 30
+  # 最大重试次数
+  max_retries: 3
+  # 缓存配置
+  cache_enabled: true
+  cache_ttl: 3600  # 缓存过期时间（秒）
+
+# 安全配置
+security:
+  # 是否启用输入验证
+  input_validation: true
+  # 最大输入长度
+  max_input_length: 1000
+  # 敏感词过滤（可选）
+  sensitive_words: []
